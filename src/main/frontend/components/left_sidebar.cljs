@@ -186,7 +186,7 @@
      [checked-navs])
 
     (sidebar-content-group
-     [:a.wrap-th [:strong.flex-1 "Navigations"]]
+     [:a.wrap-th [:strong.flex-1 (t :left-side-bar/navigations)]]
      {:collapsable? false
       :enter-show-more? true
       :header-props {:on-click (fn [^js e] (when-let [^js _el (some-> (.-target e) (.closest ".as-edit"))]

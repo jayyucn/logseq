@@ -67,12 +67,16 @@ const common = {
 
     for (const entry of fs.readdirSync(outputPath)) {
       if (staticCleanKeep.has(entry)) continue
-      fs.rmSync(path.join(outputPath, entry), {
-        recursive: true,
-        force: true,
-        maxRetries: 10,
-        retryDelay: 100,
-      })
+      try {
+        fs.rmSync(path.join(outputPath, entry), {
+          recursive: true,
+          force: true,
+          maxRetries: 10,
+          retryDelay: 100,
+        })
+      } catch (err) {
+        console.warn(`Warning: Could not delete ${entry}: ${err.message}`)
+      }
     }
     return Promise.resolve()
   },

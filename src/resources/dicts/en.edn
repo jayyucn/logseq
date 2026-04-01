@@ -94,6 +94,7 @@
  :right-side-bar/pane-more "More"
  :left-side-bar/switch "Switch to:"
  :left-side-bar/journals "Journals"
+ :left-side-bar/navigations "Navigations"
  :left-side-bar/assets "Assets"
  :left-side-bar/tasks "Tasks"
  :left-side-bar/nav-favorites "Favorites"

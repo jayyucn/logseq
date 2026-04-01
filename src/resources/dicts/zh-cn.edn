@@ -91,6 +91,7 @@
  :right-side-bar/separator "调整右侧边栏大小"
  :left-side-bar/switch "切换到："
  :left-side-bar/journals "日志"
+ :left-side-bar/navigations "导航"
  :left-side-bar/nav-favorites "收藏页面"
  :left-side-bar/nav-recent-pages "最近使用"
  :page/make-public "导出 HTML 时发布本页面"
