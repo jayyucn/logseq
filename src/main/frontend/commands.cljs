@@ -1,6 +1,7 @@
 (ns frontend.commands
   "Provides functionality for commands and advanced commands"
   (:require [clojure.string :as string]
+            [frontend.context.i18n :refer [t ]]
             [frontend.date :as date]
             [frontend.db :as db]
             [frontend.extensions.video.youtube :as youtube]
@@ -27,6 +28,49 @@
 (defonce command-ask "\\")
 (defonce *current-command (atom nil))
 
+;; Command name mapping for display purposes
+;; Maps English command names to translation keys
+(def command-name-i18n
+  {"Node reference" :command/node-reference
+   "Node embed" :command/node-embed
+   "Link" :command/link
+   "Image link" :command/image-link
+   "Underline" :command/underline
+   "Code block" :command/code-block
+   "Quote" :command/quote
+   "Math block" :command/math-block
+   "Normal text" :command/normal-text
+   "Heading" :command/heading
+   "Deadline" :command/deadline
+   "Scheduled" :command/scheduled
+   "No priority" :command/no-priority
+   "Tomorrow" :command/tomorrow
+   "Yesterday" :command/yesterday
+   "Today" :command/today
+   "Current time" :command/current-time
+   "Date picker" :command/date-picker
+   "Number list" :command/number-list
+   "Number children" :command/number-children
+   "Query" :command/query
+   "Advanced Query" :command/advanced-query
+   "Query function" :command/query-function
+   "Calculator" :command/calculator
+   "Upload an asset" :command/upload-asset
+   "Template" :command/template
+   "Embed HTML" :command/embed-html
+   "Embed Video URL" :command/embed-video-url
+   "Embed Youtube timestamp" :command/embed-youtube-timestamp
+   "Embed Twitter tweet" :command/embed-twitter-tweet
+   "Add new property" :command/add-new-property})
+
+(defn get-command-display-name
+  "Get the translated display name for a command.
+   Falls back to the original name if no translation is found."
+  [command-name]
+  (if-let [i18n-key (get command-name-i18n command-name)]
+    (t i18n-key)
+    command-name))
+
 (def query-doc
   [:div {:on-pointer-down (fn [e] (.stopPropagation e))}
    [:div.font-medium.text-lg.mb-2 "Query examples:"]
@@ -50,21 +94,21 @@
   [[:editor/input (str command-trigger "link")]
    [:editor/show-input [{:command :link
                          :id :link
-                         :placeholder "Link"
+                         :placeholder (t :command/placeholder-link)
                          :autoFocus true}
                         {:command :link
                          :id :label
-                         :placeholder "Label"}]]])
+                         :placeholder (t :command/placeholder-label)}]]])
 
 (defn image-link-steps []
   [[:editor/input (str command-trigger "link")]
    [:editor/show-input [{:command :image-link
                          :id :link
-                         :placeholder "Link"
+                         :placeholder (t :command/placeholder-link)
                          :autoFocus true}
                         {:command :image-link
                          :id :label
-                         :placeholder "Label"}]]])
+                         :placeholder (t :command/placeholder-label)}]]])
 
 (def *extend-slash-commands (atom []))
 
@@ -149,9 +193,9 @@
                                      "Canceled" "Cancelled"
                                      "Doing" "InProgress50"
                                      command)]
-                          [command (->marker command) (str "Set status to " command) icon]))))]
+                          [command (->marker command) (str (t :command/set-status-to) " " command) icon]))))]
     (when (seq result)
-      (map (fn [v] (conj v "TASK STATUS")) result))))
+      (map (fn [v] (conj v (t :command.category/task-status))) result))))
 
 (defn db-based-priorities
   []
@@ -160,7 +204,7 @@
 
 (defn get-priorities
   []
-  (let [with-no-priority #(cons ["No priority" (->priority nil) "" :icon/priorityLvlNone] %)
+  (let [with-no-priority #(cons [(t :command/no-priority) (->priority nil) "" :icon/priorityLvlNone] %)
         result (->>
                 (db-based-priorities)
                 (mapv (fn [item]
@@ -168,12 +212,12 @@
                               item (string/replace item #"^Priority " "")]
                           [command
                            (->priority item)
-                           (str "Set priority to " item)
+                           (str (t :command/set-priority-to) " " item)
                            (str "priorityLvl" item)])))
                 (with-no-priority)
                 (vec))]
     (when (seq result)
-      (map (fn [v] (into v ["PRIORITY"])) result))))
+      (map (fn [v] (into v [(t :command.category/priority)])) result))))
 
 ;; Credits to roamresearch.com
 
@@ -185,10 +229,10 @@
 
 (defn- headings
   []
-  (into [["Normal text" (->heading nil) "Clear heading and set to normal text" :icon/text "Heading"]]
+  (into [["Normal text" (->heading nil) (t :command/normal-text-desc) :icon/text (t :command.category/heading)]]
         (mapv (fn [level]
                 (let [heading (str "Heading " level)]
-                  [heading (->heading level) heading (str "h-" level) "Heading"])) (range 1 7))))
+                  [heading (->heading level) heading (str "h-" level) (t :command.category/heading)])) (range 1 7))))
 
 (defonce *latest-matched-command (atom ""))
 (defonce *matched-commands (atom nil))
@@ -203,33 +247,33 @@
       [["Node reference"
         [[:editor/input page-ref/left-and-right-brackets {:backward-pos 2}]
          [:editor/search-page]]
-        "Create a backlink to a node (a page or a block)"
+        (t :command/node-reference-desc)
         :icon/pageRef
-        "BASIC"]
+        (t :command.category/basic)]
        ["Node embed"
         (embed-block)
-        "Embed a node here"
+        (t :command/node-embed-desc)
         :icon/blockEmbed]]
 
         ;; format
-      [["Link" (link-steps) "Create a HTTP link" :icon/link "FORMAT"]
-       ["Image link" (image-link-steps) "Create a HTTP link to a image" :icon/photoLink]
+      [["Link" (link-steps) (t :command/link-desc) :icon/link (t :command.category/format)]
+       ["Image link" (image-link-steps) (t :command/image-link-desc) :icon/photoLink]
        (when (state/markdown?)
          ["Underline" [[:editor/input "<ins></ins>"
                         {:last-pattern command-trigger
-                         :backward-pos 6}]] "Create a underline text decoration"
+                         :backward-pos 6}]] (t :command/underline-desc)
           :icon/underline])
        ["Code block"
         (code-block-steps)
-        "Insert code block"
+        (t :command/code-block-desc)
         :icon/code]
        ["Quote"
         (quote-block-steps)
-        "Create a quote block"
+        (t :command/quote-desc)
         :icon/quote]
        ["Math block"
         (math-block-steps)
-        "Create a latex block"
+        (t :command/math-block-desc)
         :icon/math]]
 
       (headings)
@@ -243,13 +287,13 @@
          [:editor/set-deadline]]
         ""
         :icon/calendar-stats
-        "TASK DATE"]
+        (t :command.category/task-date)]
        ["Scheduled"
         [[:editor/clear-current-slash]
          [:editor/set-scheduled]]
         ""
         :icon/calendar-month
-        "TASK DATE"]]
+        (t :command.category/task-date)]]
 
       ;; priority
       (get-priorities)
@@ -257,44 +301,44 @@
       ;; time & date
       [["Tomorrow"
         #(get-page-ref-text (date/tomorrow))
-        "Insert the date of tomorrow"
+        (t :command/tomorrow-desc)
         :icon/tomorrow
-        "TIME & DATE"]
-       ["Yesterday" #(get-page-ref-text (date/yesterday)) "Insert the date of yesterday" :icon/yesterday]
-       ["Today" #(get-page-ref-text (date/today)) "Insert the date of today" :icon/calendar]
-       ["Current time" #(date/get-current-time) "Insert current time" :icon/clock]
-       ["Date picker" [[:editor/show-date-picker]] "Pick a date and insert here" :icon/calendar-dots]]
+        (t :command.category/time-date)]
+       ["Yesterday" #(get-page-ref-text (date/yesterday)) (t :command/yesterday-desc) :icon/yesterday]
+       ["Today" #(get-page-ref-text (date/today)) (t :command/today-desc) :icon/calendar]
+       ["Current time" #(date/get-current-time) (t :command/current-time-desc) :icon/clock]
+       ["Date picker" [[:editor/show-date-picker]] (t :command/date-picker-desc) :icon/calendar-dots]]
 
       ;; order list
       [["Number list"
         [[:editor/clear-current-slash]
          [:editor/toggle-own-number-list]]
-        "Number list"
+        (t :command/number-list-desc)
         :icon/numberedParents
-        "LIST TYPE"]
+        (t :command.category/list-type)]
        ["Number children" [[:editor/clear-current-slash]
                            [:editor/toggle-children-number-list]]
-        "Number children"
+        (t :command/number-children-desc)
         :icon/numberedChildren]]
 
       ;; advanced
-      [["Query" (query-steps) query-doc :icon/query "ADVANCED"]
-       ["Advanced Query" (advanced-query-steps) "Create an advanced query block" :icon/query]
-       ["Query function" [[:editor/input "{{function }}" {:backward-pos 2}]] "Create a query function" :icon/queryCode]
+      [["Query" (query-steps) query-doc :icon/query (t :command.category/advanced)]
+       ["Advanced Query" (advanced-query-steps) (t :command/advanced-query-desc) :icon/query]
+       ["Query function" [[:editor/input "{{function }}" {:backward-pos 2}]] (t :command/query-function-desc) :icon/queryCode]
        ["Calculator"
         (calc-steps)
-        "Insert a calculator" :icon/calculator]
+        (t :command/calculator-desc) :icon/calculator]
 
        ["Upload an asset"
         [[:editor/click-hidden-file-input :id]]
-        "Upload file types like image, pdf, docx, etc.)"
+        (t :command/upload-asset-desc)
         :icon/upload]
 
        ["Template" [[:editor/input command-trigger nil]
-                    [:editor/search-template]] "Insert a created template here"
+                    [:editor/search-template]] (t :command/template-desc)
         :icon/template]
 
-       ["Embed HTML " (->inline "html") "" :icon/htmlEmbed]
+       ["Embed HTML" (->inline "html") "" :icon/htmlEmbed]
 
        ["Embed Video URL" [[:editor/input "{{video }}" {:last-pattern command-trigger
                                                         :backward-pos 2}]] ""
@@ -320,7 +364,7 @@
       (state/get-commands)
       (when-let [plugin-commands (seq (some->> (state/get-plugins-slash-commands)
                                                (mapv #(vec (concat % [nil :icon/puzzle])))))]
-        (-> plugin-commands (vec) (update 0 (fn [v] (conj v "PLUGINS"))))))
+        (-> plugin-commands (vec) (update 0 (fn [v] (conj v (t :command.category/plugins)))))))
      (remove nil?)
      (util/distinct-by-last-wins first))))
 

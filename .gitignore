@@ -73,6 +73,10 @@ deps/db-sync/worker/dist
 deps/db-sync/worker/.env*
 deps/db-sync/worker/.localflare
 
+android/gradle/wrapper/dists/
+android/sdk/
+logseq-signed*
+logseq-final*
 
 tx-log*
 clj-e2e/.wally
@@ -80,3 +84,5 @@ clj-e2e/e2e-dump
 .dir-locals.el
 .projectile
 deps/db-sync/data
+logseq-aligned.apk
+logseq.keystore

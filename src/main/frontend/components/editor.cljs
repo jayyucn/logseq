@@ -107,11 +107,13 @@
                doc (when (state/show-command-doc?) command-doc)
                options (some-> item (get 3))
                icon-name (some-> (if (map? options) (:icon options) options) (name))
+               ;; Use translated display name for built-in commands
+               display-name (commands/get-command-display-name command-name)
                command-name (if icon-name
                               [:span.flex.items-center.gap-1
                                (shui/tabler-icon icon-name)
-                               [:strong.font-normal command-name]]
-                              command-name)]
+                               [:strong.font-normal display-name]]
+                              display-name)]
            (cond
              (or plugin-id (vector? doc))
              [:div.has-help

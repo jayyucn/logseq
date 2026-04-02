@@ -39,6 +39,10 @@ public class MainActivity extends BridgeActivity {
 
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Enable WebView debugging
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
+            android.webkit.WebView.setWebContentsDebuggingEnabled(true);
+        }
         WebView webView = getBridge().getWebView();
         webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         webView.getSettings().setUseWideViewPort(true);
